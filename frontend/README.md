@@ -23,4 +23,4 @@ HTTP en `src/services/`, los estilos en `src/styles/` y las pruebas en `src/test
 Los tokens se guardan en memoria. Una recarga vuelve a solicitar inicio de sesión.
 
 Las instrucciones de backend, cuentas y red están en la
-[guía de API](../docs/api/GUIA_API_E4.md).
+[documentación de API](../api/README.md).
