@@ -76,7 +76,7 @@ compartir los códigos de producto que intercambien.
 
 La dirección local preparada es `http://192.168.1.109:8000`.
 Agrega tu IP actual a `DJANGO_ALLOWED_HOSTS` y conecta ambos equipos a la misma
-red. Las rutas, los permisos y los ejemplos JSON están en [api/README.md](api/README.md).
+red. Las rutas, los permisos y los ejemplos JSON están en [la documentación de la API](docs/README_API.md).
 
 ## Desarrollo y comprobación
 
@@ -86,7 +86,7 @@ python manage.py test --no-input
 npm test --prefix frontend
 ```
 
-Para desarrollar React con recarga automática, consulta [frontend/README.md](frontend/README.md).
+Para desarrollar React con recarga automática, consulta [el README del frontend](docs/README_FRONTEND.md).
 
 ## Carpetas
 
@@ -94,6 +94,7 @@ Para desarrollar React con recarga automática, consulta [frontend/README.md](fr
 - `tienda/`: modelos, tienda, panel, plantillas y recursos estáticos.
 - `api/`: autenticación, endpoints, servicios, migraciones y pruebas.
 - `frontend/`: interfaz React, estilos y pruebas del cliente HTTP.
+- `docs/`: README técnicos de la API y del frontend.
 
 Las credenciales, los datos de MySQL, los archivos subidos y las dependencias
 locales se excluyen de Git. La compilación React está en `frontend/dist/`.
