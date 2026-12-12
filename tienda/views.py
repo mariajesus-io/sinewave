@@ -38,7 +38,7 @@ def inicio(request):
     """Página principal: categorías, productos destacados y carrusel de marcas, todo desde la BD."""
     contexto = {
         "categorias": Categoria.objects.filter(activa=True).order_by("id"),
-        "mas_vistos": Producto.objects.filter(destacado=True).select_related("categoria")[:6],
+        "mas_vistos": Producto.objects.filter(destacado=True, activo=True, categoria__activa=True).select_related("categoria")[:6],
         "marcas": Marca.objects.order_by("id"),
     }
     return render(request, 'index.html', contexto)
@@ -50,7 +50,7 @@ def categoria(request, slug):
     cat = get_object_or_404(Categoria, slug=slug, activa=True)
     # Los productos sin foto ni imagen (los que crea poblar_datos con Faker) quedan al final.
     tiene_imagen = ExpressionWrapper(~Q(foto="") | ~Q(imagen=""), output_field=BooleanField())
-    productos = cat.productos.select_related("marca").order_by(tiene_imagen.desc(), "nombre")
+    productos = cat.productos.filter(activo=True).select_related("marca").order_by(tiene_imagen.desc(), "nombre")
     # Con 1 millón de productos de prueba no se pueden mostrar todos: se muestran de a 12.
     pagina = Paginator(productos, 12).get_page(request.GET.get("page"))
     return render(request, 'categoria.html', {"cat": cat, "slug": slug, "pagina": pagina})
@@ -81,7 +81,7 @@ def login_view(request):
         usuario = request.POST.get('username', '').strip()
         contrasena = request.POST.get('password', '')
         cuenta = authenticate(request, username=usuario, password=contrasena)
-        if cuenta is not None:
+        if cuenta is not None and not hasattr(cuenta, 'integracion'):
             auth_login(request, cuenta)
             destino = request.POST.get('next', '')
             if not url_has_allowed_host_and_scheme(destino, {request.get_host()}, require_https=request.is_secure()):
@@ -252,7 +252,7 @@ def checkout(request):
 
             with transaction.atomic():
                 productos = list(Producto.objects.select_for_update().filter(
-                    pk__in=cantidades,
+                    pk__in=cantidades, activo=True, categoria__activa=True,
                 ).order_by('pk'))
                 if len(productos) != len(cantidades):
                     raise ValidationError('Uno de los productos ya no está disponible. Revisa tu carrito.')
@@ -318,7 +318,7 @@ def historial(request):
 
 
 def cajas_sorpresa(request):
-    cajas = Producto.objects.filter(es_caja_sorpresa=True, stock__gt=0).order_by('precio', 'nombre')
+    cajas = Producto.objects.filter(es_caja_sorpresa=True, stock__gt=0, activo=True, categoria__activa=True).order_by('precio', 'nombre')
     pagina = Paginator(cajas, 12).get_page(request.GET.get('page'))
     return render(request, 'cajas_sorpresa.html', {'pagina': pagina})
 

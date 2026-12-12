@@ -18,11 +18,18 @@ Including another URLconf
 # Las rutas de la tienda están en tienda/urls.py y se "incluyen" aquí.
 from django.conf import settings
 from django.conf.urls.static import static
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
+from api.frontend import gestion
 
 urlpatterns = [
+    path('gestion/', gestion, name='gestion-react'),
+    path('api/v0/', include('api.urls_v0')),
+    path('api/v1/', include('api.urls_v1')),
     path('', include('tienda.urls')),       # todas las páginas de la tienda
 ]
 
 # En desarrollo, Django sirve las fotos subidas en /media/
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+if settings.DEBUG:
+    urlpatterns += [re_path(r'^gestion/assets/(?P<path>.*)$', serve, {'document_root': settings.BASE_DIR / 'frontend' / 'dist' / 'assets'})]

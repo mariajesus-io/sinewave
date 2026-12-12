@@ -85,6 +85,7 @@ class Producto(models.Model):
     imagen = models.CharField("URL de imagen", max_length=300, blank=True, help_text="Se usa solo si no hay foto subida. URL o ruta /static/...")
     # Los destacados son los que aparecen en "Lo más visto" de la página de inicio.
     destacado = models.BooleanField(default=False)
+    activo = models.BooleanField(default=True)
     # Una categoría tiene muchos productos (1 a N).
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, related_name="productos")
     # Una marca tiene muchos productos (1 a N). Es opcional (null=True) porque los productos

@@ -1,4 +1,6 @@
-# Guía Evaluación 2: Django Admin (Sinewave)
+# Guía histórica de Evaluación 2: Django Admin (Sinewave)
+
+Documento histórico de una etapa anterior. La aplicación actual usa un panel propio y no habilita `/admin/`. Para el estado actual consulta el [README](../../README.md) y la [guía de API](../api/GUIA_API_E4.md).
 
 Esta guía explica qué se hizo, dónde está cada cosa y cómo mostrarlo. Está ordenada igual que los puntos de la pauta.
 
@@ -28,7 +30,7 @@ Un proyecto Django tiene dos niveles: el **proyecto** (`sinewave/`, la configura
 sinewave/                      ← raíz del repositorio
 ├── manage.py                  ← "control remoto" de Django: runserver, migrate, makemigrations, poblar_datos...
 ├── requirements.txt           ← librerías a instalar (Django, Faker, Pillow para las fotos)
-├── db.sqlite3                 ← LA BASE DE DATOS (SQLite es un solo archivo)
+├── .env.local                 ← credenciales locales de MySQL (no se suben a Git)
 ├── GUIA_EVALUACION.md         ← esta guía
 ├── diagrama bd.drawio         ← diagrama entidad-relación de la BD
 ├── diagrama flujo.drawio      ← diagrama de flujo del usuario en la tienda
@@ -82,24 +84,19 @@ Django sigue el patrón **MVT**:
 
 ## 1. Configuración de la base de datos
 
-**Dónde:** [sinewave/settings.py](sinewave/settings.py), en la variable `DATABASES`.
+**Dónde:** [sinewave/settings.py](../../sinewave/settings.py), en la variable `DATABASES`.
 
-```python
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',   # qué motor de BD se usa
-        'NAME': BASE_DIR / 'db.sqlite3',          # dónde está la BD
-    }
-}
-```
+La configuración utiliza `django.db.backends.mysql` y lee `MYSQL_DATABASE`,
+`MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_HOST` y `MYSQL_PORT` desde el entorno o
+`.env.local`. Consulta `.env.example` y el README para preparar el servidor.
 
-- **¿Qué BD usamos?** SQLite. Es un solo archivo (`db.sqlite3`) en la raíz del proyecto y no necesita instalar un servidor.
+- **¿Qué BD usamos?** MySQL, también compatible con MariaDB mediante el mismo backend.
 
 **Cómo verificar la conexión:**
 
 ```bash
 python manage.py check          # revisa que la configuración esté bien
-python manage.py dbshell        # abre la consola de la BD (si sqlite3 está instalado)
+python manage.py dbshell        # abre la consola de la BD (con el cliente mysql instalado)
 python manage.py showmigrations # si lista las migraciones, Django está leyendo la BD
 ```
 
@@ -108,8 +105,8 @@ Desde el shell de Django:
 ```bash
 python manage.py shell
 >>> from django.db import connection
->>> connection.vendor                    # 'sqlite'
->>> connection.settings_dict['NAME']     # ruta del archivo de la BD
+>>> connection.vendor                    # 'mysql'
+>>> connection.settings_dict['NAME']     # nombre de la base de datos
 ```
 
 También se cambió el idioma a español (`LANGUAGE_CODE = 'es-cl'`) y la zona horaria a Chile (`TIME_ZONE = 'America/Santiago'`), por eso el admin aparece en español.
@@ -118,7 +115,7 @@ También se cambió el idioma a español (`LANGUAGE_CODE = 'es-cl'`) y la zona h
 
 ## 2. Modelos
 
-**Dónde:** [tienda/models.py](tienda/models.py)
+**Dónde:** [tienda/models.py](../../tienda/models.py)
 
 Un **modelo** es una clase de Python que representa una **tabla**. Cada atributo es una **columna**.
 
@@ -274,7 +271,7 @@ erDiagram
 
 Una **migración** es un archivo que guarda un cambio en la estructura de la BD (crear una tabla, agregar una columna...). Es como un "historial de commits" de la base de datos.
 
-**Dónde:** [tienda/migrations/](tienda/migrations/)
+**Dónde:** [tienda/migrations/](../../tienda/migrations/)
 
 | Migración | Qué hizo |
 |---|---|
@@ -315,7 +312,7 @@ python manage.py sqlmigrate tienda 0001   # ver el SQL que genera una migración
 
 ## 5. Django Admin
 
-**Dónde:** [tienda/admin.py](tienda/admin.py)
+**Dónde:** `tienda/admin.py` (archivo de la versión histórica)
 
 Para registrar un modelo se usa `@admin.register(Modelo)` sobre una clase `ModelAdmin`, que dice **cómo** se muestra.
 
@@ -352,7 +349,7 @@ Con solo registrar el modelo, el admin ya permite:
 
 ## 6. Datos de prueba con Faker
 
-**Dónde:** [tienda/management/commands/poblar_datos.py](tienda/management/commands/poblar_datos.py)
+**Dónde:** [tienda/management/commands/poblar_datos.py](../../tienda/management/commands/poblar_datos.py)
 
 Es un **comando personalizado** de Django (todo archivo dentro de `management/commands/` se convierte en un comando de `manage.py`).
 
@@ -479,7 +476,7 @@ En Bootstrap 5, cargado desde un CDN en `base.html`, y en `tienda/static/css/sty
 ### Modelos y base de datos
 
 **¿Qué base de datos usan?**
-SQLite. Es el archivo `db.sqlite3` y no necesita servidor.
+MySQL. Requiere un servidor y las credenciales configuradas en `.env.local`.
 
 **¿Qué es el ORM?**
 Trabajar la BD con clases de Python en vez de SQL. Por ejemplo, `Producto.objects.filter(destacado=True)` equivale a `SELECT ... WHERE destacado = 1`.

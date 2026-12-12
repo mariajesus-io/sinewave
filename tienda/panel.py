@@ -15,7 +15,7 @@ User = get_user_model()
 
 
 def comprobar_staff(request):
-    if not request.user.is_staff:
+    if not request.user.is_staff or hasattr(request.user, 'integracion'):
         raise PermissionDenied('Se requiere una cuenta administrativa.')
 
 

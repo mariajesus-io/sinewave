@@ -1,0 +1,27 @@
+{
+  "fecha": "2026-12-12T09:23:12.583088-03:00",
+  "url": "http://192.168.1.109:8000/api/v1",
+  "sin_token": 401,
+  "token_con_cuenta_soundshop": 200,
+  "catalogo": 200,
+  "productos": 123,
+  "consulta_codigo": 200,
+  "ejemplo_producto_real": {
+    "sucursal": "Sinewave Music Pro",
+    "codigo": "SW-001",
+    "nombre": "Guitarra Eléctrica Fender Stratocaster",
+    "marca": "Fender",
+    "categoria": "Guitarras",
+    "precio": 850000.0,
+    "stock": 5,
+    "disponible": true
+  },
+  "alcance": "HTTP desde el mismo equipo a su IP LAN; no prueba desde el computador de SoundShop.",
+  "ultima_revision": "2026-12-12T09:42:10.584766-03:00",
+  "rutas_revisadas": {
+    "/gestion/": 200,
+    "/api/v0/productos/": 401,
+    "/api/v1/productos/disponibilidad/": 401,
+    "/static/img/logo_white_cropped.png": 200
+  }
+}

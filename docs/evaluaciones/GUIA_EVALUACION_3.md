@@ -110,6 +110,6 @@ Para comprobar la base utilizada desde el shell:
 
 ```python
 from django.db import connection
-connection.vendor             # 'sqlite'
+connection.vendor             # 'mysql'
 Producto.objects.count()      # datos persistidos
 ```
